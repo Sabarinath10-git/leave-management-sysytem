@@ -1,0 +1,17 @@
+# Java build files
+**/target/
+
+# React dependencies and build files
+**/node_modules/
+**/dist/
+
+# IDE files
+.idea/
+.vscode/
+
+# Environment files
+.env
+.env.local
+
+# Logs
+*.log

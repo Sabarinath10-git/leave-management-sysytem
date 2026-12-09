@@ -1,0 +1,11 @@
+import React from 'react';
+import { useEffect,useState } from 'react';
+import { CalendarDays } from 'lucide-react';
+import api from '../services/api';
+import { Empty,Loading,Notice,PageHeading,Status,dateText } from '../components/UI';
+export default function MyLeaves(){const [employees,setEmployees]=useState([]);const [employeeId,setEmployeeId]=useState(localStorage.getItem('lms_employee_id')||'');const [rows,setRows]=useState([]);const [loading,setLoading]=useState(false);const [error,setError]=useState('');
+ useEffect(()=>{api.get('/Employee/findallemp').then(r=>setEmployees(r.data||[])).catch(()=>setError('Unable to load employee records.'));},[]);
+ const load=async id=>{if(!id){setRows([]);return;}setLoading(true);setError('');try{const r=await api.get(`/leave/employee/${id}`);setRows(Array.isArray(r.data)?r.data:[]);localStorage.setItem('lms_employee_id',id);}catch(e){setError('Could not load leave history for this employee.');}finally{setLoading(false);}};
+ useEffect(()=>{if(employeeId)load(employeeId);},[]);
+ return <><PageHeading eyebrow="MY ACTIVITY" title="My leave history" description="Review your submitted leave applications and their latest status."/><section className="panel"><div className="filter-row"><div><h2>Leave applications</h2><p>Select your employee record to view its requests.</p></div><div className="filter-select"><CalendarDays size={16}/><select value={employeeId} onChange={e=>{setEmployeeId(e.target.value);load(e.target.value);}}><option value="">Select employee record</option>{employees.map(e=><option key={e.id} value={e.id}>{e.name} · ID {e.id}</option>)}</select></div></div><Notice message={error}/>{loading?<Loading/>:!employeeId?<Empty title="Select your employee record" text="Choose your employee record above to view your leave history."/>:rows.length===0?<Empty title="No leave applications found" text="Your submitted leave requests will appear here."/>:<div className="table-wrap"><table><thead><tr><th>REQUEST ID</th><th>LEAVE TYPE</th><th>FROM</th><th>TO</th><th>REASON</th><th>STATUS</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td>#{r.id}</td><td>{r.leaveType?.name||'—'}</td><td>{dateText(r.fromDate)}</td><td>{dateText(r.toDate)}</td><td className="reason-cell">{r.reason}</td><td><Status value={r.status}/></td></tr>)}</tbody></table></div>}</section></>;
+}
